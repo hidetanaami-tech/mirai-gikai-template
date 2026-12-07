@@ -1,0 +1,36 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { DEFAULT_PHOTO_URL } from "@/components/layouts/photo-background";
+import { BillPickupsView } from "./bill-pickups-view";
+
+describe("BillPickupsView", () => {
+  it("keeps the pickup heading pink with the photo background", () => {
+    const html = renderToStaticMarkup(<BillPickupsView items={[]} />);
+    expect(html).toContain("ピックアップ");
+    expect(html).toContain("議案一覧");
+    expect(html).toContain(encodeURIComponent(DEFAULT_PHOTO_URL));
+    expect(html).toContain("from-brand-light to-brand-accent");
+  });
+
+  it("links back to / in list mode and /bills in detail mode by default", () => {
+    const listHtml = renderToStaticMarkup(<BillPickupsView items={[]} />);
+    expect(listHtml).toContain('href="/"');
+    expect(listHtml).toContain("トップページへ戻る");
+
+    const detailHtml = renderToStaticMarkup(
+      <BillPickupsView items={[]} detailMode />
+    );
+    expect(detailHtml).toContain('href="/bills"');
+    expect(detailHtml).toContain("議案一覧へ戻る");
+
+    const customHtml = renderToStaticMarkup(
+      <BillPickupsView
+        items={[]}
+        backHref="/committees"
+        backLabel="本会議・委員会一覧へ戻る"
+      />
+    );
+    expect(customHtml).toContain('href="/committees"');
+    expect(customHtml).toContain("本会議・委員会一覧へ戻る");
+  });
+});
